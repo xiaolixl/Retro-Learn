@@ -648,7 +648,7 @@ Write the response in {lang_hint}. Use standard organic chemistry knowledge — 
 
         return converted
 
-    def run(self, user_message: str) -> Dict[str, Any]:
+    def run(self, user_message: str, guided_route: Optional[dict] = None) -> Dict[str, Any]:
         parsed_request = self.parse_user_request(user_message)
         output_dir = self._prepare_output_dir()
         (output_dir / "parsed_request.json").write_text(
@@ -743,14 +743,18 @@ Write the response in {lang_hint}. Use standard organic chemistry knowledge — 
 
         # ── Scenario B/C LLM supplement: always generate 1 LLM route ──
         if self._is_multi_step_scenario(resolved_request):
-            llm_routes = self._llm_design_routes(
-                target_smiles=resolved_request.target_smiles,
-                target_name=parsed_request.target_name or "",
-                preferred_smiles_list=preferred,
-                preferred_names=parsed_request.preferred_reactant_names,
-                step_count=resolved_request.step_count,
-                language=resolved_request.language,
-            )
+            if guided_route:
+                # Use externally provided guided route instead of internal LLM generation
+                llm_routes = [guided_route]
+            else:
+                llm_routes = self._llm_design_routes(
+                    target_smiles=resolved_request.target_smiles,
+                    target_name=parsed_request.target_name or "",
+                    preferred_smiles_list=preferred,
+                    preferred_names=parsed_request.preferred_reactant_names,
+                    step_count=resolved_request.step_count,
+                    language=resolved_request.language,
+                )
             if llm_routes:
                 data = planning_result.setdefault("data", {})
                 existing = data.get("all_routes", [])

@@ -1,5 +1,5 @@
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -30,6 +30,8 @@ app.add_middleware(
 class AgentQueryRequest(BaseModel):
     message: str = Field(..., description="Natural-language user request")
     model: Optional[str] = Field(default=None, description="Optional OpenAI model override")
+    guided_route: Optional[dict] = Field(default=None, description="Optional pre-designed LLM route (steps_history + leaf_reactants)")
+    chapters: Optional[List[int]] = Field(default=None, description="Optional chapter restriction for the template library (null = all chapters)")
 
 
 @app.get("/health")
@@ -40,8 +42,16 @@ def healthcheck() -> dict:
 @app.post("/agent/query")
 def query_agent(request: AgentQueryRequest) -> dict:
     try:
-        agent = RetrosynthesisAgent(model=request.model)
-        result = agent.run(request.message)
+        if request.chapters:
+            # Chapter-restricted path (additive subclass; original runtime untouched)
+            from agent_runtime_chapter import ChapterRetrosynthesisAgent
+            agent = ChapterRetrosynthesisAgent(model=request.model)
+            result = agent.run(request.message, guided_route=request.guided_route,
+                               chapters=request.chapters)
+        else:
+            # Original Scenarios A/B/C, unchanged code path
+            agent = RetrosynthesisAgent(model=request.model)
+            result = agent.run(request.message, guided_route=request.guided_route)
 
         if result.get("status") == "success" and "output_dir" in result:
             output_dir = Path(result["output_dir"])

@@ -40,6 +40,18 @@
   .examples{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
   .example-chip{font-size:.875rem;padding:5px 12px;border-radius:99px;border:1px solid var(--border);background:var(--bg);color:var(--text-sec);cursor:pointer;transition:all .12s}
   .example-chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(49,130,206,.04)}
+  /* input layout (two-column) */
+  .input-layout{display:flex;gap:24px;align-items:flex-start}
+  .input-main{flex:1;min-width:0}
+  /* chapter scope (right sidebar) */
+  .chapter-panel{flex:0 0 200px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:16px;position:sticky;top:92px}
+  .chapter-panel .scope-label{font-size:1.05rem;color:var(--accent);font-weight:700;margin-bottom:2px}
+  .chapter-panel .scope-sub{font-size:.78rem;color:var(--text-muted);margin-bottom:14px}
+  .chapter-list-vertical{display:flex;flex-direction:column;gap:4px}
+  .chapter-item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:.92rem;color:var(--text-sec);transition:all .12s;user-select:none}
+  .chapter-item:hover{background:rgba(49,130,206,.08);color:var(--accent)}
+  .chapter-item input{display:none}
+  .chapter-item.checked{background:var(--accent);color:#fff}
   /* status */
   .status-bar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:var(--radius-sm);font-size:.95rem;margin-bottom:20px;animation:fadeIn .25s}
   .status-loading{background:#ebf8ff;color:var(--primary-lt);border:1px solid #bee3f8}
@@ -128,6 +140,8 @@
     .plus-sign{transform:rotate(90deg)}
     .rxn-arrow{transform:rotate(90deg);padding:16px 0}
     .mol-block img,.mol-block svg{max-width:90px;max-height:90px}
+    .input-layout{flex-direction:column}
+    .chapter-panel{position:static;width:100%;flex:1 1 auto}
   }
 </style>
 </head>
@@ -143,26 +157,47 @@
 
   <div class="card" id="input-card">
     <div class="card-header">&#x1F3AF; Enter a target molecule name/SMILES.</div>
-    <textarea id="query-input" placeholder="e.g. Run a retrosynthesis for CC(=O)C=C(C)C"></textarea>
-    <div class="controls">
-      <button class="btn btn-primary" id="submit-btn" onclick="submitQuery()"><span style="filter:hue-rotate(90deg) saturate(2);">&#x1F500;</span> Analyze</button>
-      <button class="btn btn-outline" id="clear-btn" onclick="clearAll()">Clear</button>
-    </div>
-    <div style="font-size:.95rem;color:var(--text-sec);margin-top:12px;line-height:1.8;font-weight:400;text-align:left;">
-      &#x2728; Default is single-step (~10 sec).<br>
-      &#x2728; Multi-step available &mdash; specify steps and/or starting material (~1&ndash;3 min).<br>
-      &#x2728; For best results, provide SMILES. <b>Structure → SMILES</b>: <a href="https://en.stereolearn.chemcognitive.online/ketcher/demo.html" target="_blank" style="color:var(--accent);text-decoration:underline;">Ketcher</a>, <a href="https://en.stereolearn.chemcognitive.online/king/" target="_blank" style="color:var(--accent);text-decoration:underline;">KingDraw</a>
-    </div>
-    <div style="margin-top:12px;">
-      <div style="font-size:.95rem;color:var(--text-sec);font-weight:400;margin-bottom:6px;">&#x1F52C; Quick examples:</div>
-      <div class="examples">
-        <button class="example-chip" data-query="Run a retrosynthesis for CC(=O)C=C(C)C">retrosynthesis for CC(=O)C=C(C)C</button>
-        <button class="example-chip" data-query="Synthesize 1-butene from butane">synthesize 1-butene from butane</button>
-        <button class="example-chip" data-query="Synthesize E-stilbene from toluene">synthesize E-stilbene from toluene</button>
-        <button class="example-chip" data-query="Synthesize CCC(C)(C)CC(C)=O from starting materials with no more than 3 carbons">synthesize CCC(C)(C)CC(C)=O from ≤3C</button>
-        <button class="example-chip" data-query="Synthesize COC(=O)C1CC=C(C)CC1 from starting materials with no more than 4 carbons">synthesize COC(=O)C1CC=C(C)CC1 from ≤4C</button>
-        <button class="example-chip" data-query="retrosynthesis for 1-butene within 3 steps">retrosynthesis for 1-butene within 3 steps</button>
+    <div class="input-layout">
+      <div class="input-main">
+        <textarea id="query-input" placeholder="e.g. Run a retrosynthesis for CC(=O)C=C(C)C"></textarea>
+        <div class="controls">
+          <button class="btn btn-primary" id="submit-btn" onclick="submitQuery()"><span style="filter:hue-rotate(90deg) saturate(2);">&#x1F500;</span> Generate routes</button>
+          <button class="btn btn-outline" id="clear-btn" onclick="clearAll()">Clear</button>
+          <a class="btn btn-outline" href="static/index_CN.html" style="text-decoration:none" title="切换到中文">中</a>
+        </div>
+        <div style="font-size:.95rem;color:var(--text-sec);margin-top:12px;line-height:1.8;font-weight:400;text-align:left;">
+          &#x2728; Default is single-step (~10 sec).<br>
+          &#x2728; Multi-step available &mdash; specify steps and/or starting material (~1&ndash;3 min).<br>
+          &#x2728; For best results, provide SMILES. <b>Structure &rarr; SMILES</b>: <a href="https://en.stereolearn.chemcognitive.online/ketcher/demo.html" target="_blank" style="color:var(--accent);text-decoration:underline;">Ketcher</a>, <a href="https://en.stereolearn.chemcognitive.online/king/" target="_blank" style="color:var(--accent);text-decoration:underline;">KingDraw</a>
+        </div>
+        <div style="margin-top:12px;">
+          <div style="font-size:.95rem;color:var(--text-sec);font-weight:400;margin-bottom:6px;">&#x1F52C; Quick examples:</div>
+          <div class="examples">
+            <button class="example-chip" data-query="Run a retrosynthesis for CC(=O)C=C(C)C">retrosynthesis for CC(=O)C=C(C)C</button>
+            <button class="example-chip" data-query="Synthesize 1-butene from butane">synthesize 1-butene from butane</button>
+            <button class="example-chip" data-query="Synthesize E-stilbene from toluene">synthesize E-stilbene from toluene</button>
+            <button class="example-chip" data-query="Synthesize CCC(C)(C)CC(C)=O from starting materials with no more than 3 carbons">synthesize CCC(C)(C)CC(C)=O from &le;3C</button>
+            <button class="example-chip" data-query="Synthesize COC(=O)C1CC=C(C)CC1 from starting materials with no more than 4 carbons">synthesize COC(=O)C1CC=C(C)CC1 from &le;4C</button>
+            <button class="example-chip" data-query="retrosynthesis for 1-butene within 3 steps">retrosynthesis for 1-butene within 3 steps</button>
+          </div>
+        </div>
       </div>
+      <aside class="chapter-panel">
+        <div class="scope-label">&#x1F4DA; Template scope</div>
+        <div class="scope-sub">by course chapter, optional</div>
+        <div class="chapter-list-vertical" id="chapter-list">
+          <label class="chapter-item checked"><input type="checkbox" value="all" checked> All</label>
+          <label class="chapter-item"><input type="checkbox" value="2"> Chapter 02</label>
+          <label class="chapter-item"><input type="checkbox" value="4"> Chapter 04</label>
+          <label class="chapter-item"><input type="checkbox" value="5"> Chapter 05</label>
+          <label class="chapter-item"><input type="checkbox" value="6"> Chapter 06</label>
+          <label class="chapter-item"><input type="checkbox" value="7"> Chapter 07</label>
+          <label class="chapter-item"><input type="checkbox" value="8"> Chapter 08</label>
+          <label class="chapter-item"><input type="checkbox" value="9"> Chapter 09</label>
+          <label class="chapter-item"><input type="checkbox" value="10"> Chapter 10</label>
+          <label class="chapter-item"><input type="checkbox" value="11"> Chapter 11</label>
+        </div>
+      </aside>
     </div>
   </div>
 
@@ -180,6 +215,39 @@ const resultsArea=document.getElementById('results-area');
 document.querySelectorAll('.example-chip').forEach(ch=>{ch.addEventListener('click',()=>{qInput.value=ch.dataset.query})});
 qInput.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')submitQuery()});
 
+/* chapter scope selection */
+const chapterList=document.getElementById('chapter-list');
+const chapterInputs=chapterList.querySelectorAll('input[type="checkbox"]');
+const allInput=chapterList.querySelector('input[value="all"]');
+
+function refreshChapterChips(){
+  chapterInputs.forEach(inp=>{inp.closest('.chapter-item').classList.toggle('checked',inp.checked)});
+}
+function getSelectedChapters(){
+  if(allInput.checked)return null;
+  const sel=[];
+  chapterList.querySelectorAll('input:not([value="all"]):checked').forEach(inp=>sel.push(parseInt(inp.value,10)));
+  return sel.length?sel:null;
+}
+chapterInputs.forEach(inp=>{
+  inp.addEventListener('change',()=>{
+    if(inp===allInput){
+      if(inp.checked){
+        chapterList.querySelectorAll('input:not([value="all"])').forEach(o=>o.checked=false);
+      }else{
+        if(!chapterList.querySelectorAll('input:not([value="all"]):checked').length)inp.checked=true;
+      }
+    }else{
+      if(inp.checked){
+        allInput.checked=false;
+      }else{
+        if(!chapterList.querySelectorAll('input:not([value="all"]):checked').length)allInput.checked=true;
+      }
+    }
+    refreshChapterChips();
+  });
+});
+
 function buildMessage(){
   return qInput.value.trim();
 }
@@ -187,9 +255,10 @@ function buildMessage(){
 function submitQuery(){
   const msg=buildMessage();
   if(!msg){showStatus('error','Please enter a retrosynthesis query.');return}
-  showStatus('loading','Analyzing, please wait…');
+  showStatus('loading','Generating routes…');
   resultsArea.classList.add('hidden');submitBtn.disabled=true;
-  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg})})
+  const chapters=getSelectedChapters();
+  fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:msg,chapters:chapters})})
     .then(r=>r.json()).then(data=>{
       statusArea.classList.add('hidden');submitBtn.disabled=false;
       if(data.status==='needs_clarification')showStatus('error',data.message||'Unable to resolve target molecule. Please provide a SMILES string.');
@@ -204,7 +273,7 @@ function showStatus(t,m){
   statusArea.innerHTML=t==='loading'?`<div class="spinner"></div><span>${esc(m)}</span>`:`<span>&#x26A0;</span><span>${esc(m)}</span>`;
 }
 
-/* ─ helpers ─ */
+/* helpers */
 function absUrl(abs,outDir,base){
   const n=abs.replace(/\\/g,'/');const d=(outDir||'').replace(/\\/g,'/').replace(/\/$/,'');
   const rel=n.startsWith(d)?n.slice(d.length).replace(/^\//,''):n;
@@ -226,7 +295,7 @@ function classifyRxn(template,conditions){
   return{label:'Disconnection',color:'#718096',bg:'#e2e8f0'};
 }
 
-/* SVG embed from file path — load SVG text and embed inline for proper scaling */
+/* SVG embed from file path */
 function svgEl(url,alt){return`<img src="${esc(url)}" alt="${esc(alt)}" loading="lazy" style="max-width:110px;max-height:110px;width:auto;height:auto">`}
 
 /* molBlock: single molecule with image + SMILES */
@@ -240,7 +309,7 @@ function molBlock(imgPath,smiles,label,outDir,base){
   </div>`;
 }
 
-/* ─ main render ─ */
+/* main render */
 function render(data){
   const outDir=data.output_dir||'';
   const imgBase=data.image_base_url||'';
@@ -248,13 +317,11 @@ function render(data){
   const planData=(data.planning_result||{}).data||{};
   const mode=planData.mode||'single_step';
 
-  /* LLM explanation — strip the Structure Images section */
   let md=data.reply_markdown||'';
   md=md.replace(/\n## Structure Images[\s\S]*$/i,'').trim();
   if(imgBase)md=md.replace(/\]\(\.\//g,`](${imgBase.replace(/\/$/,'')}/`);
   const mdHtml=marked.parse(md);
 
-  /* viz iframe */
   const vizUrl=data.viz_html_url||'';
   const vizFrame=vizUrl?`<iframe class="viz-frame" src="${esc(vizUrl)}" onload="this.style.minHeight=(this.contentWindow.document.body.scrollHeight||400)+'px'"></iframe>`:'';
 
@@ -272,7 +339,7 @@ function render(data){
   resultsArea.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
-/* ─ single-step: forward synthesis (reactants → product) for each route ─ */
+/* single-step: forward synthesis */
 function buildSingle(planData,bundle,outDir,base){
   const routes=planData.recommended_routes||[];
   const bRoutes=bundle.routes||[];
@@ -280,7 +347,6 @@ function buildSingle(planData,bundle,outDir,base){
   const targetImg=bundle.target||{};
   if(!routes.length)return'';
 
-  /* target molecule display */
   let html=`<div class="routes-section"><h2>Synthetic Routes</h2>`;
   html+=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap">
     <span style="font-weight:600;color:var(--primary);font-size:.98rem">Target:</span>
@@ -290,35 +356,30 @@ function buildSingle(planData,bundle,outDir,base){
   routes.forEach((route,i)=>{
     const bRoute=bRoutes.find(r=>r.route_rank===route.route_rank)||(bRoutes[i]||{});
     const isBest=i===0;
-    const score=route.score!=null?route.score.toFixed(4):'—';
+    const score=route.score!=null?route.score.toFixed(4):'&mdash;';
     const rxn=classifyRxn(route.reaction_template,route.reaction_condition);
     const conditions=(route.reaction_condition||[]).map(c=>esc(c)).join(', ')||'standard conditions';
 
-    /* reactant blocks with + between them */
     const rctImgs=(bRoute.reactants||[]);
     const rBlocks=(route.reactants||[]).map((r,j)=>{
       const img=rctImgs[j]||{};
       return molBlock(img.svg||img.png,r.smiles,`Reactant ${j+1}`,outDir,base);
     });
 
-    /* interleave + signs */
     let reactantRow='';
     rBlocks.forEach((b,j)=>{
       if(j>0)reactantRow+=`<div class="plus-sign">+</div>`;
       reactantRow+=b;
     });
 
-    /* forward arrow */
     const arrowHtml=`<div class="rxn-arrow">
       <div class="arrow-above">${esc(conditions)}</div>
       <div class="arrow-line"></div>
       <div class="arrow-below"><span class="rxn-tag" style="background:${rxn.bg};color:${rxn.color}">${rxn.label}</span></div>
     </div>`;
 
-    /* product (target) */
     const productBlock=molBlock(targetImg.svg||targetImg.png,targetSmiles,'Product',outDir,base);
 
-    /* stock & match tags */
     let tags='';
     if(route.all_reactants_in_stock)tags+=`<span class="tag tag-ok">All Reactants In Stock</span>`;else tags+=`<span class="tag tag-no">Not All In Stock</span>`;
     if((route.matched_preferred_reactants||[]).length)tags+=`<span class="tag tag-match">Matched: ${esc(route.matched_preferred_reactants.join(', '))}</span>`;
@@ -344,7 +405,7 @@ function buildSingle(planData,bundle,outDir,base){
   return html;
 }
 
-/* ─ multi-step: forward chain from starting materials to target ─ */
+/* multi-step: forward chain */
 function buildMulti(planData,bundle,outDir,base){
   const route=planData.recommended_route||{};
   const steps=route.steps||[];
@@ -356,15 +417,12 @@ function buildMulti(planData,bundle,outDir,base){
 
   let html=`<div class="routes-section"><h2>Synthetic Route (Forward Direction)</h2>`;
   html+=`<div style="font-size:.98rem;color:var(--text-sec);margin-bottom:16px;">
-    Steps: ${route.actual_steps||steps.length} / ${route.requested_steps||'—'} &nbsp;|&nbsp;
-    Avg Score: ${route.average_step_score!=null?route.average_step_score.toFixed(4):'—'} &nbsp;|&nbsp;
-    Stock Ratio: ${route.stock_leaf_ratio!=null?(route.stock_leaf_ratio*100).toFixed(0)+'%':'—'}
+    Steps: ${route.actual_steps||steps.length} / ${route.requested_steps||'&mdash;'} &nbsp;|&nbsp;
+    Avg Score: ${route.average_step_score!=null?route.average_step_score.toFixed(4):'&mdash;'} &nbsp;|&nbsp;
+    Stock Ratio: ${route.stock_leaf_ratio!=null?(route.stock_leaf_ratio*100).toFixed(0)+'%':'&mdash;'}
     ${(route.matched_preferred_reactants||[]).length?`&nbsp;|&nbsp;<span class="tag tag-match">Matched: ${esc(route.matched_preferred_reactants.join(', '))}</span>`:''}
   </div>`;
 
-  /* chain: final leaf reactants → ... → target */
-  /* Start from final step (closest to starting materials) going forward to target */
-  /* For display, show in reverse: step N → step N-1 → ... → step 1 → target */
   const revSteps=[...steps].reverse();
 
   revSteps.forEach((step,idx)=>{
@@ -372,10 +430,8 @@ function buildMulti(planData,bundle,outDir,base){
     const bStep=bSteps.find(s=>s.step_number===step.step_number)||(bSteps[origIdx]||{});
     const rxn=classifyRxn(step.reaction_template,step.reaction_condition);
     const conditions=(step.reaction_condition||[]).map(c=>esc(c)).join(', ')||'standard conditions';
-    const isFirstStep=idx===0; /* closest to starting materials */
-    const isLastStep=idx===revSteps.length-1; /* closest to target */
+    const isLastStep=idx===revSteps.length-1;
 
-    /* reactants */
     const rctImgs=(bStep.reactants||[]);
     let reactantRow='';
     (step.reactants||[]).forEach((r,j)=>{
@@ -384,11 +440,9 @@ function buildMulti(planData,bundle,outDir,base){
       reactantRow+=molBlock(img.svg||img.png,r.smiles,`Reactant ${j+1}`,outDir,base);
     });
 
-    /* product of this step */
     let productSmiles=step.expanded_smiles;
     let productImg=(bStep.expanded||{});
 
-    /* if last step, product = target */
     if(isLastStep&&targetSmiles){
       productSmiles=targetSmiles;
       productImg=targetImg;
@@ -408,7 +462,7 @@ function buildMulti(planData,bundle,outDir,base){
     );
 
     html+=`<div class="step-item">
-      <div class="step-item-header"><span class="step-badge">Step ${step.step_number}</span> Score ${step.step_score!=null?step.step_score.toFixed(4):'—'}</div>
+      <div class="step-item-header"><span class="step-badge">Step ${step.step_number}</span> Score ${step.step_score!=null?step.step_score.toFixed(4):'&mdash;'}</div>
       <div class="rc-conditions">Conditions: ${esc(conditions)}</div>
       <div class="synth-row">
         ${reactantRow}
@@ -418,7 +472,6 @@ function buildMulti(planData,bundle,outDir,base){
     </div>`;
   });
 
-  /* final leaf reactants */
   if(leafImgs.length){
     const finalLeaves=route.final_leaf_reactants||[];
     let leafCards='';
